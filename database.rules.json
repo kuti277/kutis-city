@@ -1,19 +1,50 @@
 {
   "rules": {
+    "invites": {
+      "$h": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "!newData.exists() || (newData.child('room').isString() && newData.child('room').val().matches(/^[0-9]+$/) && newData.child('room').val().length <= 8 && newData.child('t').isNumber())"
+      }
+    },
     "rooms": {
       "$room": {
+        ".read": "auth != null",
+        "meta": {
+          ".write": "auth != null",
+          "mode": {
+            ".validate": "newData.isString() && newData.val().matches(/^(ffa|teams|hunt|race)$/)"
+          },
+          "tg": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "admin": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "lock": {
+            ".validate": "newData.isNumber()"
+          },
+          "size": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+          }
+        },
         "players": {
-          ".read": "auth != null",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && $room.matches(/^[0-9]+$/) && $room.length <= 8",
             ".validate": "!newData.exists() || (newData.child('x').isNumber() && newData.child('y').isNumber())"
           }
         },
         "ev": {
-          ".read": "auth != null",
-          ".indexOn": ["t"],
+          ".indexOn": [
+            "t"
+          ],
           "$e": {
             ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('u').val() === auth.uid))"
+          }
+        },
+        "adm": {
+          "$uid": {
+            ".write": "auth != null && root.child('rooms').child($room).child('meta').child('admin').val() === auth.uid"
           }
         }
       }

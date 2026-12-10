@@ -1,5 +1,5 @@
 // Service worker — מאפשר התקנה כאפליקציה ומשחק גם בלי אינטרנט (שחקן יחיד)
-const CACHE = 'kutis-city-v3';
+const CACHE = 'kutis-city-v12';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
